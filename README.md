@@ -75,8 +75,9 @@ The production server listens on port `3001` by default. Set `PORT` in `.env` to
 | `POST` | `/api/auth/login` | Sign in with a documented demo account |
 | `POST` | `/api/auth/logout` | End the current session |
 | `GET` | `/api/requests` | List the signed-in user's requests, or all requests for an Agent |
-| `GET` | `/api/requests/:id` | View a request subject to role-based visibility |
+| `GET` | `/api/requests/:id` | View a request and its history, subject to role-based visibility |
 | `POST` | `/api/requests` | Create a validated request as a Requester |
+| `PATCH` | `/api/requests/:id/state` | Change a request state when allowed for the current role |
 
 Example:
 
@@ -85,6 +86,30 @@ Invoke-RestMethod http://localhost:3001/api/health
 ```
 
 The response reports `database` as `not_configured`, `connected`, or `unavailable`. It does not expose database connection details.
+
+## Manually check the lifecycle
+
+Start the app with `npm run dev`, then use the browser at `http://localhost:5173`:
+
+1. Sign in as a Requester and submit a uniquely titled request. Note its request number.
+2. Sign in as the Agent. Move it from `New` to `In Progress`; the Agent should appear as assigned.
+3. Try moving it to `On Hold` without a note. The update should be rejected. Add a reason and retry.
+4. Move it back to `In Progress`, then to `Resolved` with a resolution note.
+5. Sign in as the Requester. Reopen the resolved request with a reason.
+6. Sign in as the Agent, resolve it again with a note, then move it to `Closed`. A closed request should have no further state controls.
+7. Select **View history** on the request. Confirm the entries are chronological and include the actor, time, state, and notes.
+
+To confirm the saved history in pgAdmin's Query Tool, replace `123` with the request number:
+
+```sql
+SELECT h.previous_state, h.new_state, h.note, h.created_at, u.display_name
+FROM request_history h
+JOIN users u ON u.id = h.changed_by_user_id
+WHERE h.request_id = 123
+ORDER BY h.created_at, h.id;
+```
+
+`npm test` also checks that invalid transitions and missing required notes are rejected by the server.
 
 ## Assignment checklist
 
@@ -97,8 +122,8 @@ The response reports `database` as `not_configured`, `connected`, or `unavailabl
 - [x] Automated health-endpoint tests
 - [x] Server-side request validation
 - [x] Automated test that a requester cannot view another requester's request
-- [ ] Server-enforced lifecycle transitions and request history
-- [ ] Tests for valid and invalid lifecycle transitions
+- [x] Server-enforced lifecycle transitions and request history
+- [x] Tests for valid and invalid lifecycle transitions
 - [ ] Presentation slides and final demo rehearsal
 
 ## Current assumptions
@@ -115,4 +140,4 @@ GitHub Copilot in VS Code was used to scaffold the client/server foundation, imp
 
 ## With more time
 
-Complete the request lifecycle and history workflow, add tests for lifecycle rules, then deploy a demo environment, prepare 5–8 presentation slides, and rehearse the requested live demo.
+Deploy a demo environment, prepare 5–8 presentation slides, and rehearse the requested live demo.

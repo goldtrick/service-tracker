@@ -97,6 +97,22 @@ footer { max-width: 1120px; margin: auto; padding: 20px 28px 30px; color: #53657
 .empty-state p { margin: 0; font-size: 12px; }
 .empty-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #eaf1f3; color: #34676b; font-size: 22px; }
 .success-message { color: #16704e; font-size: 13px; }
+.error { color: #a12929; font-size: 13px; }
+.request-actions { display: grid; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf0f2; }
+.state-change-form { display: grid; gap: 7px; max-width: 460px; }
+.state-change-form label { color: #263d55; font-size: 12px; font-weight: 650; }
+.state-change-controls { display: flex; gap: 9px; }
+.state-change-controls select, .state-change-form textarea { width: 100%; min-height: 40px; border: 1px solid #cbd5df; border-radius: 7px; background: white; color: #142c46; padding: 9px 10px; font: inherit; font-size: 13px; }
+.state-change-form textarea { resize: vertical; line-height: 1.5; }
+.state-change-controls select:focus, .state-change-form textarea:focus { outline: 3px solid rgb(39 154 154 / 22%); border-color: #279a9a; }
+.request-history { padding-top: 12px; border-top: 1px solid #edf0f2; color: #536579; font-size: 12px; }
+.request-history ol { display: grid; gap: 13px; margin: 0; padding-left: 20px; }
+.request-history li::marker { color: #34676b; font-weight: 700; }
+.request-history li > p { margin: 0; }
+.request-history li > p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; }
+.request-history li strong { color: #263d55; }
+.history-note { margin-top: 4px !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.history-toggle { justify-self: start; }
 @media (max-width: 760px) {
   .sign-in-layout, .workspace { grid-template-columns: 1fr; }
   .sign-in-layout { gap: 24px; min-height: auto; }

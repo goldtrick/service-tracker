@@ -97,4 +97,66 @@ test('requesters create and view only their own requests while agents see all', 
     }),
   });
   assert.equal(agentCreateResponse.status, 403);
+
+  async function changeState(cookie, state, note) {
+    return fetch(`${baseUrl}/api/requests/${request.id}/state`, {
+      method: 'PATCH',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state, note }),
+    });
+  }
+
+  const invalidAgentTransition = await changeState(agentCookie, 'Resolved', 'Not started');
+  assert.equal(invalidAgentTransition.status, 409);
+  const requesterCannotStartWork = await changeState(requesterCookie, 'In Progress');
+  assert.equal(requesterCannotStartWork.status, 403);
+
+  const startResponse = await changeState(agentCookie, 'In Progress');
+  assert.equal(startResponse.status, 200);
+  assert.equal((await startResponse.json()).request.assigned_agent_name, 'Morgan Lee');
+
+  const missingHoldNote = await changeState(agentCookie, 'On Hold');
+  assert.equal(missingHoldNote.status, 400);
+  const holdResponse = await changeState(agentCookie, 'On Hold', 'Waiting for a replacement device.');
+  assert.equal(holdResponse.status, 200);
+  assert.equal((await holdResponse.json()).request.state, 'On Hold');
+
+  const resolveWhileOnHold = await changeState(agentCookie, 'Resolved', 'A fix is ready.');
+  assert.equal(resolveWhileOnHold.status, 409);
+  assert.match((await resolveWhileOnHold.json()).error, /cannot move from On Hold to Resolved/);
+
+  const resumeResponse = await changeState(agentCookie, 'In Progress');
+  assert.equal(resumeResponse.status, 200);
+  const missingResolutionNote = await changeState(agentCookie, 'Resolved');
+  assert.equal(missingResolutionNote.status, 400);
+  const resolutionResponse = await changeState(agentCookie, 'Resolved', 'Installed the required update.');
+  assert.equal(resolutionResponse.status, 200);
+
+  const missingReopenNote = await changeState(requesterCookie, 'In Progress');
+  assert.equal(missingReopenNote.status, 400);
+  const reopenResponse = await changeState(requesterCookie, 'In Progress', 'The issue is still happening.');
+  assert.equal(reopenResponse.status, 200);
+  assert.equal((await changeState(agentCookie, 'Resolved', 'Applied the final fix.')).status, 200);
+  assert.equal((await changeState(agentCookie, 'Closed')).status, 200);
+
+  assert.equal((await changeState(agentCookie, 'In Progress')).status, 409);
+  assert.equal((await changeState(requesterCookie, 'In Progress', 'Reopen')).status, 409);
+  const historyResponse = await fetch(`${baseUrl}/api/requests/${request.id}`, {
+    headers: { Cookie: requesterCookie },
+  });
+  assert.equal(historyResponse.status, 200);
+  const { request: closedRequest, history } = await historyResponse.json();
+  assert.equal(closedRequest.state, 'Closed');
+  assert.deepEqual(history.map(entry => entry.new_state), [
+    'New',
+    'In Progress',
+    'On Hold',
+    'In Progress',
+    'Resolved',
+    'In Progress',
+    'Resolved',
+    'Closed',
+  ]);
+  assert.equal(history[2].note, 'Waiting for a replacement device.');
+  assert.equal(history[5].note, 'The issue is still happening.');
 });
