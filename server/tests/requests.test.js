@@ -4,15 +4,16 @@ import { once } from 'node:events';
 import { createApp } from '../app.js';
 import { createDatabase } from '../db.js';
 import { hashSessionToken } from '../auth.js';
+import { getTestDatabaseUrl } from './test-database.js';
 
 const requesterOne = { email: 'alex.requester@example.test', password: 'RequesterDemo1!' };
 const requesterTwo = { email: 'jamie.requester@example.test', password: 'RequesterDemo2!' };
 const agent = { email: 'morgan.agent@example.test', password: 'AgentDemo1!' };
 
 test('requesters create and view only their own requests while agents see all', {
-  skip: !process.env.DATABASE_URL,
+  skip: !process.env.TEST_DATABASE_URL,
 }, async t => {
-  const database = createDatabase(process.env.DATABASE_URL);
+  const database = createDatabase(getTestDatabaseUrl());
   const requestIds = [];
   const sessionHashes = [];
   const server = createApp({ database, clientDirectory: 'nonexistent-test-client' }).listen(0, '127.0.0.1');

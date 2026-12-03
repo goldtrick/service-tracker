@@ -35,6 +35,8 @@ Create the `service_tracker` database in pgAdmin first. In `.env`, set `DATABASE
 
 `npm run db:setup` creates the tables and fictional demo users. It is safe to run again; it resets demo account passwords to the documented values below.
 
+For database integration tests, create a separate `service_tracker_test` database. Copy `.env.test.example` to `.env.test`, set its own `TEST_DATABASE_URL`, then run `npm run db:setup:test` before `npm test`. The integration test skips when no test URL is configured. The setup command and test reject a test URL that points to the application database. Check the test summary for skipped tests before submitting.
+
 ## Demo accounts
 
 | Role | Email | Password |
@@ -56,6 +58,18 @@ npm start        # Run Express (serves the built client when available)
 
 The production server listens on port `3001` by default. Set `PORT` in `.env` to change it.
 
+## Deploy with Vercel and hosted PostgreSQL
+
+This repository includes a Vercel Express entry in `app.js`. The Vercel build copies the React build to `public/`, which Vercel serves as static assets. The local `npm run dev` workflow remains the same.
+
+1. Create a hosted PostgreSQL database (for example, Neon) for the shared interview demo. Keep its connection string private.
+2. Run `server/schema.sql` against that database and seed fictional demo accounts with `npm run db:setup`, using the hosted database's `DATABASE_URL` only for this setup command. Do not commit the connection string.
+3. Import this GitHub repository into Vercel. Keep the project root at the repository root. The checked-in `vercel.json` runs `npm run build:vercel`.
+4. Set `DATABASE_URL` in Vercel's project environment variables to the hosted database connection string, including its required SSL parameters. Deploy and check `/api/health` reports `connected`.
+5. Test sign-in, request creation, state changes, history, and requester visibility at the deployed URL. Use a separate `TEST_DATABASE_URL` only for automated tests; never run tests against the shared demo database.
+
+Vercel deployment has not been verified yet. Complete a live deployment and browser check before sharing the URL.
+
 ## Project layout
 
 - `client/` — React interface and Vite configuration
@@ -64,6 +78,8 @@ The production server listens on port `3001` by default. Set `PORT` in `.env` to
 - `server/setup-db.js` — applies the schema and hashes the fictional demo-account passwords
 - `server/auth.js` — password hashing and PostgreSQL-backed demo sessions
 - `server/app.js` — health endpoint, API 404 handling, and production static-file serving
+- `app.js` and `vercel.json` — Vercel Express entry and build configuration
+- `scripts/prepare-vercel.js` — copies the React build to Vercel's `public/` directory
 - `.env.example` — local environment-variable template
 
 ## API currently available
@@ -136,7 +152,7 @@ ORDER BY h.created_at, h.id;
 
 ## AI usage
 
-GitHub Copilot in VS Code was used to scaffold the client/server foundation, implement the first sign-in and request workflow, and draft this README. The code was reviewed against the assignment; the API tests, PostgreSQL integration checks, and production build are run locally. AI-generated changes will be kept only when they are understood and verified.
+GitHub Copilot in VS Code was used to scaffold the client/server foundation, implement the first sign-in and request workflow, and draft this README. Codex was used to review the lifecycle implementation, correct an invalid transition, separate the test database, and prepare Vercel deployment files. The code was reviewed against the assignment; the API tests, PostgreSQL integration checks, and production build are run locally. AI-generated changes will be kept only when they are understood and verified.
 
 ## With more time
 
