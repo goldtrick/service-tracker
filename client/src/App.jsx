@@ -31,7 +31,7 @@ function getAvailableTransitions(state, isAgent) {
       'On Hold': ['In Progress'],
       Resolved: ['Closed'],
     }
-    : { Resolved: ['In Progress'] };
+    : { Resolved: ['In Progress', 'Closed'] };
   return transitions[state] || [];
 }
 
@@ -328,7 +328,7 @@ export default function App() {
               <button className="button-primary button-wide" disabled={checkingSession} type="submit">
                 {checkingSession ? 'Checking session…' : 'Sign in'}
               </button>
-              <p className="form-footnote">Passwords are for the fictional local demo accounts only.</p>
+              <p className="form-footnote">Passwords are for fictional demo accounts only.</p>
             </form>
           </section>
         ) : (

@@ -25,7 +25,7 @@ const stateTransitions = {
     Resolved: ['Closed'],
   },
   requester: {
-    Resolved: ['In Progress'],
+    Resolved: ['In Progress', 'Closed'],
   },
 };
 

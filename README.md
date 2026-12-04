@@ -68,7 +68,11 @@ This repository includes a Vercel Express entry in `app.js`. The Vercel build co
 4. Set `DATABASE_URL` in Vercel's project environment variables to the hosted database connection string, including its required SSL parameters. Deploy and check `/api/health` reports `connected`.
 5. Test sign-in, request creation, state changes, history, and requester visibility at the deployed URL. Use a separate `TEST_DATABASE_URL` only for automated tests; never run tests against the shared demo database.
 
-Vercel deployment has not been verified yet. Complete a live deployment and browser check before sharing the URL.
+The Vercel deployment is available at https://service-tracker-mauve-kappa.vercel.app/. The hosted database connection and demo-account sign-in have been verified. Run the full live lifecycle once more before the presentation.
+
+## Architecture overview
+
+The React client calls the Express JSON API on the same origin in production. Express checks the signed-in user's role before reading or changing requests. PostgreSQL stores users, requests, sessions, and state-change history. State updates and history entries are written in one database transaction.
 
 ## Project layout
 
@@ -112,7 +116,7 @@ Start the app with `npm run dev`, then use the browser at `http://localhost:5173
 3. Try moving it to `On Hold` without a note. The update should be rejected. Add a reason and retry.
 4. Move it back to `In Progress`, then to `Resolved` with a resolution note.
 5. Sign in as the Requester. Reopen the resolved request with a reason.
-6. Sign in as the Agent, resolve it again with a note, then move it to `Closed`. A closed request should have no further state controls.
+6. Sign in as the Agent and resolve it again with a note. The owning Requester or an Agent can then move it to `Closed`. A closed request should have no further state controls.
 7. Select **View history** on the request. Confirm the entries are chronological and include the actor, time, state, and notes.
 
 To confirm the saved history in pgAdmin's Query Tool, replace `123` with the request number:
@@ -139,6 +143,7 @@ ORDER BY h.created_at, h.id;
 - [x] Server-side request validation
 - [x] Automated test that a requester cannot view another requester's request
 - [x] Server-enforced lifecycle transitions and request history
+- [x] Resolved requests can be closed by their owner or an Agent
 - [x] Tests for valid and invalid lifecycle transitions
 - [ ] Presentation slides and final demo rehearsal
 
@@ -152,8 +157,8 @@ ORDER BY h.created_at, h.id;
 
 ## AI usage
 
-GitHub Copilot in VS Code was used to scaffold the client/server foundation, implement the first sign-in and request workflow, and draft this README. Codex was used to review the lifecycle implementation, correct an invalid transition, separate the test database, and prepare Vercel deployment files. The code was reviewed against the assignment; the API tests, PostgreSQL integration checks, and production build are run locally. AI-generated changes will be kept only when they are understood and verified.
+GitHub Copilot in VS Code was used to scaffold the client/server foundation, implement the first sign-in and request workflow, and draft this README. Codex was used to review the lifecycle implementation, correct invalid transitions and the requester's close permission, separate the test database, and prepare Vercel deployment files. The code was reviewed against the assignment; the API tests, PostgreSQL integration checks, and production build are run locally. AI-generated changes will be kept only when they are understood and verified.
 
 ## With more time
 
-Deploy a demo environment, prepare 5–8 presentation slides, and rehearse the requested live demo.
+Add more focused API tests and improve keyboard and screen-reader checks. The presentation slides and live demo rehearsal are still required before submission.

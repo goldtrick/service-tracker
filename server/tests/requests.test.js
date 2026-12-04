@@ -160,4 +160,38 @@ test('requesters create and view only their own requests while agents see all', 
   ]);
   assert.equal(history[2].note, 'Waiting for a replacement device.');
   assert.equal(history[5].note, 'The issue is still happening.');
+
+  const secondCreateResponse = await fetch(`${baseUrl}/api/requests`, {
+    method: 'POST',
+    headers: { Cookie: requesterCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Requester closes resolved request',
+      description: 'Check the requester confirmation path.',
+      category: 'Software',
+      priority: 'Low',
+    }),
+  });
+  assert.equal(secondCreateResponse.status, 201);
+  const secondRequest = (await secondCreateResponse.json()).request;
+  requestIds.push(secondRequest.id);
+
+  async function changeSecondRequest(cookie, state, note) {
+    return fetch(`${baseUrl}/api/requests/${secondRequest.id}/state`, {
+      method: 'PATCH',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state, note }),
+    });
+  }
+
+  assert.equal((await changeSecondRequest(agentCookie, 'In Progress')).status, 200);
+  assert.equal((await changeSecondRequest(agentCookie, 'Resolved', 'Issue fixed.')).status, 200);
+  assert.equal((await changeSecondRequest(otherRequesterCookie, 'Closed')).status, 404);
+  assert.equal((await changeSecondRequest(requesterCookie, 'Closed')).status, 200);
+  assert.equal((await changeSecondRequest(requesterCookie, 'In Progress', 'Too late')).status, 409);
+  const secondHistoryResponse = await fetch(`${baseUrl}/api/requests/${secondRequest.id}`, {
+    headers: { Cookie: requesterCookie },
+  });
+  assert.deepEqual((await secondHistoryResponse.json()).history.map(entry => entry.new_state), [
+    'New', 'In Progress', 'Resolved', 'Closed',
+  ]);
 });
