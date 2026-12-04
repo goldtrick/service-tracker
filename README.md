@@ -45,7 +45,7 @@ For database integration tests, create a separate `service_tracker_test` databas
 | Requester | `jamie.requester@example.test` | `RequesterDemo2!` |
 | Agent | `morgan.agent@example.test` | `AgentDemo1!` |
 
-These are fictional local-demo credentials. Passwords are stored as scrypt hashes in PostgreSQL.
+These are fictional demo credentials for the local and deployed app. Passwords are stored as scrypt hashes in PostgreSQL.
 
 ## Useful commands
 
@@ -76,12 +76,16 @@ The React client calls the Express JSON API on the same origin in production. Ex
 
 ## Project layout
 
-- `client/` — React interface and Vite configuration
-- `server/` — Express app, PostgreSQL connection helper, and API tests
+- `client/src/App.jsx` — page layout, signed-in session, and request-list loading
+- `client/src/LoginForm.jsx`, `RequestForm.jsx`, `RequestCard.jsx` — the three main user-interface pieces
+- `client/src/api.js`, `request-options.js` — API helper and request choices
+- `server/app.js` — Express setup, health endpoint, API errors, and production static files
+- `server/auth-routes.js`, `request-routes.js` — authentication and request endpoints
+- `server/request-rules.js`, `request-query.js` — lifecycle rules and shared request query
+- `server/auth.js`, `db.js` — session/password helpers and PostgreSQL connection
+- `server/tests/` — API and database tests
 - `server/schema.sql` — relational tables, constraints, indexes, and session storage
 - `server/setup-db.js` — applies the schema and hashes the fictional demo-account passwords
-- `server/auth.js` — password hashing and PostgreSQL-backed demo sessions
-- `server/app.js` — health endpoint, API 404 handling, and production static-file serving
 - `app.js` and `vercel.json` — Vercel Express entry and build configuration
 - `scripts/prepare-vercel.js` — copies the React build to Vercel's `public/` directory
 - `.env.example` — local environment-variable template
