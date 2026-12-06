@@ -135,26 +135,10 @@ ORDER BY h.created_at, h.id;
 
 `npm test` also checks that invalid transitions and missing required notes are rejected by the server.
 
-## Assignment checklist
-
-- [x] React client and Express API start independently in development
-- [x] Express can serve the production React build from the same origin
-- [x] PostgreSQL connection configuration and a truthful connection-status check
-- [x] Relational schema and fictional seed users
-- [x] Demo sign-in with two Requesters and one Agent
-- [x] Request creation and role-based request visibility
-- [x] Automated health-endpoint tests
-- [x] Server-side request validation
-- [x] Automated test that a requester cannot view another requester's request
-- [x] Server-enforced lifecycle transitions and request history
-- [x] Resolved requests can be closed by their owner or an Agent
-- [x] Tests for valid and invalid lifecycle transitions
-- [ ] Presentation slides and final demo rehearsal
-
 ## Current assumptions
 
-- The first implementation will use React, Express, PostgreSQL, and JavaScript in one repository.
-- Express will serve both the API and built client in production.
+- The app uses React, Express, PostgreSQL, and JavaScript in one repository.
+- Express handles the API, and Vercel serves the built client in production.
 - Any Agent may work on any request; requests will not be restricted to an assigned Agent.
 - Closed requests are final and read-only.
 - Demo users and all request data will be fictional.
@@ -163,6 +147,13 @@ ORDER BY h.created_at, h.id;
 
 GitHub Copilot in VS Code was used to scaffold the client/server foundation, implement the first sign-in and request workflow, and draft this README. Codex was used to review the lifecycle implementation, correct invalid transitions and the requester's close permission, separate the test database, and prepare Vercel deployment files. The code was reviewed against the assignment; the API tests, PostgreSQL integration checks, and production build are run locally. AI-generated changes will be kept only when they are understood and verified.
 
-## With more time
+## Possible future improvements
 
-Add more focused API tests and improve keyboard and screen-reader checks. The presentation slides and live demo rehearsal are still required before submission.
+The current implementation stays focused on the assignment. If this became a campus-wide service, the following would be useful next steps:
+
+- **Accounts and organizations:** Replace fictional demo accounts with managed registration or campus single sign-on. Add organization membership and more specific roles, such as team leads, with clear rules for who can see each request.
+- **Assignment workflow:** Let a requester choose an agent or team when appropriate, while allowing an Agent to reassign work. Check permissions and agent workload before accepting an assignment.
+- **Higher traffic:** Load-test concurrent request creation and state changes, then tune database connection pooling and queries based on measured bottlenecks.
+- **Logging and monitoring:** Add structured API logs with a request ID, status, duration, and error category; monitor `/api/health` and alert on repeated failures. Keep session cookies, passwords, and database credentials out of logs. Request history remains the user-facing record of ticket changes.
+- **Security:** Keep the existing expiring server-side sessions, and add CSRF protection, login rate limiting, session revocation after account changes, and stronger audit logging. A JWT would be an alternative only if a future client or API integration needed it; it is not required for the current browser workflow.
+- **Operations and usability:** Consider Docker for a reproducible local setup, plus request search and filtering, attachment handling, and accessibility testing as the service grows.
